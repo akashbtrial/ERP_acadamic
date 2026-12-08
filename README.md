@@ -10,6 +10,7 @@ Architecture, DocType schema, role-based access control, and deployment blueprin
 
 | Document | Description |
 | :--- | :--- |
+| [Project Plan](docs/project-plan.md) | Phased execution roadmap (Phases 0–8), deliverables, and acceptance criteria |
 | [Architecture](docs/architecture.md) | High-level system architecture, Frappe stack, custom app layout (`edu_erp`), multi-campus / K-12 + Higher-Ed support, and integration boundaries |
 | [DocType Schema](docs/schema.md) | Complete Frappe DocType definitions, field types, Link/Table relationships, ER diagram, and naming series across all 5 modules |
 | [Workflows & RBAC](docs/workflows.md) | End-to-end operational workflows (Admissions -> Enrollment -> Attendance -> Exams -> Fees -> Library/Hostel/Transport) and Role/Permission matrix |
