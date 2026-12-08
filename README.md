@@ -1,8 +1,8 @@
-# School & College ERP (Frappe + Frappe Education)
+# School & College ERP — Multi-Tenant SaaS Product
 
-Architecture, DocType schema, role-based access control, and deployment blueprint for a **School & College ERP** built on the open-source **Frappe Framework** (`frappe/frappe`) and **Frappe Education** (`frappe/education`), extended with a custom Frappe app (`edu_erp`).
+Architecture, PostgreSQL multi-tenant schema, RBAC, REST API specification, and phased execution plan for a **100% proprietary, commercial School & College ERP SaaS** (zero GPL dependencies).
 
-> **Status:** Architecture & Schema Specification (ready for GitHub initialization and Frappe Bench / Docker implementation).
+> **Stack:** **Next.js** (TypeScript) + **FastAPI** (Python) + **PostgreSQL** (Row-Level Security) + **Redis**
 
 ---
 
@@ -11,17 +11,18 @@ Architecture, DocType schema, role-based access control, and deployment blueprin
 | Document | Description |
 | :--- | :--- |
 | [Project Plan](docs/project-plan.md) | Phased execution roadmap (Phases 0–8), deliverables, and acceptance criteria |
-| [Architecture](docs/architecture.md) | High-level system architecture, Frappe stack, custom app layout (`edu_erp`), multi-campus / K-12 + Higher-Ed support, and integration boundaries |
-| [DocType Schema](docs/schema.md) | Complete Frappe DocType definitions, field types, Link/Table relationships, ER diagram, and naming series across all 5 modules |
-| [Workflows & RBAC](docs/workflows.md) | End-to-end operational workflows (Admissions -> Enrollment -> Attendance -> Exams -> Fees -> Library/Hostel/Transport) and Role/Permission matrix |
-| [GitHub & Deployment Guide](docs/github-setup.md) | How to initialize this repo with GitHub, scaffold `edu_erp` with `bench`, and run via Docker or native `frappe-bench` |
+| [Architecture](docs/architecture.md) | Multi-tenant SaaS architecture, Next.js + FastAPI + PostgreSQL + Redis stack, tenant isolation, and repo layout |
+| [Database Schema](docs/schema.md) | Complete PostgreSQL relational schema (`tenant_id` + RLS), ER diagram, enums, indexes, and constraints across all 5 modules + SaaS billing |
+| [Workflows, RBAC & APIs](docs/workflows.md) | Student lifecycle state machines, Role-Based Access Control matrix, and FastAPI REST endpoint map |
+| [Development & GitHub Guide](docs/github-setup.md) | Local dev setup (Docker Compose, Poetry/uv, Next.js, Alembic migrations) and GitHub workflow |
 
 ---
 
 ## Covered Modules
 
-1. **Admissions, Student Profiles & Parent/Guardian Records** (extends `Student Applicant`, `Student`, `Guardian`)
-2. **Academics** — Programs, Courses, Batches, Academic Years/Terms, Timetable & Attendance (extends `Program`, `Course`, `Student Group`, `Course Schedule`, `Student Attendance`)
-3. **Exams, Assessments & Gradebooks** — Assessment Plans, Grading Scales, Exam Results, Report Cards & College Transcripts (extends `Assessment Plan`, `Assessment Result`, `Grading Scale`)
-4. **Fee Structure, Invoicing & Payments** — Fee Categories, Structures, Schedules, Scholarships/Concessions, Payment Entries & Receipts (extends `Fee Structure`, `Fee Schedule`, `Fees`)
-5. **Library, Hostel & Transport Management** — Custom `edu_erp` DocTypes integrated with `Student` and `Fees`
+0. **SaaS Platform & Multi-Tenancy** — Tenants (Schools/Colleges), Campuses, Subscriptions, Plans & Feature Flags
+1. **Admissions, Student Profiles & Parent/Guardian Records** — Online applications, merit ranking, document verification, student/guardian accounts
+2. **Academics, Timetable & Attendance** — K-12 (Grade/Section) & College (Program/Semester/Credits), timetable conflict checks, biometric/manual attendance
+3. **Exams, Assessments & Gradebooks** — Grading scales, exam schedules, marks entry, SGPA/CGPA, report cards & PDF transcripts
+4. **Fee Structure, Invoicing & Payments** — Fee templates, bulk invoicing, scholarships, late fees, Razorpay/Stripe webhooks & receipts
+5. **Library, Hostel & Transport Management** — Barcode book circulation & fines, hostel room/bed allocation & mess plans, bus routes & student passes

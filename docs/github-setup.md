@@ -1,64 +1,43 @@
-# GitHub & Frappe Deployment Guide
+# Development & GitHub Workflow Guide
 
-This guide explains how to connect this repository to GitHub and bootstrap the working Frappe + `frappe/education` + `edu_erp` stack when you are ready to build.
+This repository (`akashbtrial/ERP_acadamic`) contains the architecture, PostgreSQL multi-tenant schema, workflows, and phased project plan for the **School & College ERP SaaS**.
 
 ---
 
-## 1. Connect This Repository to GitHub
+## 1. Prerequisites for Phase 0 (When Ready to Code)
 
-From this workspace directory (`ERP_Acc`):
+To run the full **Next.js + FastAPI + PostgreSQL + Redis** stack locally:
+
+- **Docker Desktop** (recommended — runs PostgreSQL 16, Redis 7, MinIO S3, API, and Web together)
+- **Node.js 20+** & `pnpm` (for `apps/web` Next.js frontend)
+- **Python 3.11+** & `uv` or `poetry` (for `apps/api` FastAPI backend)
+
+---
+
+## 2. Planned Local Development Commands (Phase 0+)
+
+Once `apps/api`, `apps/web`, and `docker-compose.yml` are scaffolded:
 
 ```bash
-git init
-git add .
-git commit -m "docs: add School & College ERP architecture and Frappe DocType schema"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
+# 1. Start PostgreSQL, Redis, and MinIO (S3)
+docker compose up -d postgres redis minio
+
+# 2. Run FastAPI backend + Alembic migrations
+cd apps/api
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --port 8000
+
+# 3. Run Next.js frontend (in a new terminal)
+cd apps/web
+pnpm install
+pnpm dev
 ```
 
 ---
 
-## 2. Prerequisites for Running Frappe Locally
+## 3. Git Branching Strategy
 
-Frappe Framework (v15) requires:
-- **Option A (Recommended): Docker Desktop** (runs MariaDB, Redis, Python 3.11+, Node 18+, and Frappe containers cleanly on macOS)
-- **Option B (Native macOS `frappe-bench`)**:
-  - Homebrew, Python 3.10+ (macOS system Python 3.9 is not supported for Frappe v15), Node.js 18+, Yarn, MariaDB 10.6+, Redis, `wkhtmltopdf`, and `pip install frappe-bench`.
-
----
-
-## 3. Scaffolding the Custom `edu_erp` App (with `bench`)
-
-Once `frappe-bench` is initialized:
-
-```bash
-# 1. Initialize bench with Frappe v15
-bench init frappe-bench --frappe-branch version-15
-cd frappe-bench
-
-# 2. Get official Frappe Education app
-bench get-app education --branch version-15
-
-# 3. Create (or clone) your custom app from GitHub
-bench new-app edu_erp
-# (Or: bench get-app https://github.com/<your-username>/<your-repo>.git)
-
-# 4. Create a new site and install apps
-bench new-site school.localhost
-bench --site school.localhost install-app education
-bench --site school.localhost install-app edu_erp
-
-# 5. Start development server
-bench start
-```
-
----
-
-## 4. Recommended Implementation Order
-
-1. **Base Setup**: Configure `Education Settings`, `Academic Year`, `Academic Term`, `Grading Scale`, and `Fee Category`.
-2. **Fixtures & Custom Fields**: Export `edu_erp` Custom Fields on `Student Applicant`, `Student`, `Program`, `Course`, `Assessment Result`, and `Fees`.
-3. **Custom Modules**: Build `library`, `hostel`, and `transport` DocTypes inside `edu_erp`.
-4. **Hooks & Automation**: Implement `doc_events` (admission conversion, CGPA calculation, no-dues check) and `scheduler_events` (overdue fines, attendance shortage alerts).
-5. **Print Formats & Portal**: Build Jinja PDF Print Formats (ID Card, Fee Receipt, Report Card, College Transcript) and Student/Parent Portal views.
+- `main` — Stable, production-ready code & documentation
+- `feat/phase-<N>-<name>` — Feature branches per phase (e.g., `feat/phase-0-monorepo`, `feat/phase-1-rls-auth`)
+- Every PR runs GitHub Actions CI (`ruff`, `mypy`, `pytest`, `eslint`, `next build`) before merging into `main`.
